@@ -1,0 +1,1781 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maserati PR 備品・ユニフォーム管理リスト</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+    }
+    /* カスタムスクロールバー */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- ヘッダー -->
+  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <!-- トライデント風アクセントアイコン -->
+        <div class="w-10 h-10 rounded-xl bg-blue-900/80 border border-blue-400/30 flex items-center justify-center text-blue-300 shadow-inner">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v20M12 2l-3 3m3-3l3 3M6 7v4a6 6 0 0012 0V7M6 7l-2 2m2-2l2 2m10-2l-2 2m2-2l2 2" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight">Maserati 備品・在庫管理リスト</h1>
+          <p class="text-xs text-slate-400">PR Merchandise & Uniform Stock List（ブラウザ自動保存対応）</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="openLoanModal()" class="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-slate-950 text-sm font-bold px-4 py-2.5 rounded-xl shadow-sm transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+          </svg>
+          貸出依頼フォーム
+        </button>
+        <button onclick="openMailSettingsModal()" class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-sm font-medium px-3.5 py-2.5 rounded-xl transition cursor-pointer" title="貸出依頼時の通知先メールアドレスを設定">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+          </svg>
+          メール通知設定
+          <span id="mailConfigBadge" class="w-2 h-2 rounded-full bg-slate-500"></span>
+        </button>
+        <button onclick="openAddModal()" class="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-sm transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          新規備品を追加
+        </button>
+        <button onclick="exportCSV()" class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-sm font-medium px-3.5 py-2.5 rounded-xl transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+          </svg>
+          CSV出力
+        </button>
+        <button onclick="confirmReset()" class="inline-flex items-center gap-1 bg-slate-800/60 hover:bg-rose-950/60 text-slate-400 hover:text-rose-300 border border-slate-700/60 text-xs px-3 py-2.5 rounded-xl transition cursor-pointer" title="初期データに戻す">
+          初期化
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- サマリーカード -->
+    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4" id="summaryCards">
+      <!-- JSで動的生成 -->
+    </section>
+
+    <!-- 貸出中・貸出履歴パネル -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="px-5 py-3.5 bg-amber-50/70 border-b border-amber-100 flex flex-wrap items-center justify-between gap-2">
+        <button onclick="toggleLoanPanel()" class="flex items-center gap-2 text-left cursor-pointer">
+          <span class="w-6 h-6 rounded-lg bg-amber-200/80 text-amber-900 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+            </svg>
+          </span>
+          <span class="font-semibold text-sm sm:text-base text-slate-800">貸出状況・貸出履歴</span>
+          <span id="activeLoanBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500 text-white">貸出中 0件</span>
+          <svg id="loanPanelChevron" class="w-4 h-4 text-slate-500 transform transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+
+        <div class="flex items-center gap-2">
+          <select id="loanStatusFilter" onchange="renderLoans()" class="rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <option value="ACTIVE">貸出中のみ表示</option>
+            <option value="ALL">すべての履歴（返却済含む）</option>
+          </select>
+          <button onclick="openLoanModal()" class="inline-flex items-center gap-1 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3 py-1.5 rounded-xl transition cursor-pointer">
+            + 新規貸出依頼
+          </button>
+        </div>
+      </div>
+
+      <div id="loanPanelBody" class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 text-slate-500 text-xs border-b border-slate-200">
+              <th class="py-2.5 px-4 font-semibold">ステータス</th>
+              <th class="py-2.5 px-4 font-semibold">貸出備品</th>
+              <th class="py-2.5 px-3 font-semibold text-center">出庫元・数量</th>
+              <th class="py-2.5 px-4 font-semibold">依頼者 / 部署</th>
+              <th class="py-2.5 px-4 font-semibold">イベント・使用目的</th>
+              <th class="py-2.5 px-4 font-semibold">貸出日 〜 返却予定日</th>
+              <th class="py-2.5 px-4 font-semibold text-center">操作</th>
+            </tr>
+          </thead>
+          <tbody id="loanTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm">
+            <!-- JSで動的生成 -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- クイック新規追加フォーム（アコーディオン） -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <button onclick="toggleQuickForm()" class="w-full px-5 py-3.5 flex items-center justify-between text-left bg-slate-50/70 hover:bg-slate-100/70 transition cursor-pointer">
+        <div class="flex items-center gap-2">
+          <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-sm">+</span>
+          <span class="font-semibold text-sm sm:text-base text-slate-800">備品を新しく追加する（クイック登録フォーム）</span>
+        </div>
+        <svg id="quickFormChevron" class="w-5 h-5 text-slate-400 transform transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+        </svg>
+      </button>
+
+      <form id="quickAddForm" onsubmit="handleQuickAdd(event)" class="p-5 border-t border-slate-100 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">カテゴリー <span class="text-rose-500">*</span></label>
+            <select id="qCategory" required class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="衣類">衣類（ユニフォーム）</option>
+              <option value="プレート・展示備品">プレート・展示備品</option>
+              <option value="ノベルティ・雑貨">ノベルティ・雑貨</option>
+              <option value="リネン・アメニティ">リネン・アメニティ</option>
+              <option value="ミニカー">ミニカー</option>
+              <option value="メダル">メダル</option>
+              <option value="書籍・パンフレット">書籍・パンフレット</option>
+            </select>
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">商品名・サイズ・仕様 <span class="text-rose-500">*</span></label>
+            <input type="text" id="qName" required placeholder="例：MASERATI STAFF CAP NAVY / Plates for GranTurismo" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">単位</label>
+            <select id="qUnit" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="個">個 / 枚 / 冊</option>
+              <option value="set">set（セット）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-4 items-end">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">MJ 在庫数</label>
+            <input type="number" id="qMj" min="0" value="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">PULSE 在庫数</label>
+            <input type="number" id="qPulse" min="0" value="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">コンテナヤード</label>
+            <input type="number" id="qContainer" min="0" value="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div class="col-span-2 sm:col-span-1 lg:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">備考・状態メモ</label>
+            <input type="text" id="qNote" placeholder="例：封印有Ver、イベント返却分など" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div class="col-span-2 sm:col-span-4 lg:col-span-1">
+            <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-medium text-sm py-2.5 px-4 rounded-xl shadow-sm transition cursor-pointer">
+              リストに追加
+            </button>
+          </div>
+        </div>
+
+        <!-- 写真登録エリア（クイックフォーム） -->
+        <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center gap-3">
+          <div class="flex items-center gap-3">
+            <div id="qImagePreviewWrap" class="w-12 h-12 rounded-xl border border-dashed border-slate-300 bg-slate-50 flex items-center justify-center overflow-hidden shrink-0 text-slate-400">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold cursor-pointer transition shadow-2xs">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                  カメラで撮影
+                  <input type="file" id="qCameraFile" accept="image/*" capture="environment" onchange="handleImageUpload(event, 'q')" class="hidden" />
+                </label>
+                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+                  </svg>
+                  アルバムから選択
+                  <input type="file" id="qImageFile" accept="image/*" onchange="handleImageUpload(event, 'q')" class="hidden" />
+                </label>
+                <button type="button" id="qClearImgBtn" onclick="clearImageField('q')" class="hidden ml-1 text-xs text-rose-500 hover:underline cursor-pointer">削除</button>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1">スマホ・タブレットのカメラで直接撮影して登録できます</p>
+            </div>
+          </div>
+          <div class="flex-1">
+            <input type="url" id="qImageUrl" oninput="handleImageUrlInput('q')" placeholder="または画像のURL（https://...）を貼り付け" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <input type="hidden" id="qImageData" />
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- 検索・フィルターバー -->
+    <section class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+      <div class="flex flex-col md:flex-row gap-3">
+        <!-- キーワード検索 -->
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+          </svg>
+          <input type="text" id="searchInput" oninput="renderTable()" placeholder="商品名・備考・管理番号で検索..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+
+        <!-- 保管先フィルター -->
+        <div class="flex flex-wrap gap-2">
+          <select id="locationFilter" onchange="renderTable()" class="rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="ALL">すべての保管先</option>
+            <option value="MJ">MJ 在庫あり</option>
+            <option value="PULSE">PULSE 在庫あり</option>
+            <option value="CONTAINER">コンテナヤード 在庫あり</option>
+            <option value="ZERO">在庫ゼロ（要補充・欠品）</option>
+          </select>
+
+          <select id="sortOrder" onchange="renderTable()" class="rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="default">登録順（カテゴリー別）</option>
+            <option value="total_desc">合計在庫数が多い順</option>
+            <option value="total_asc">合計在庫数が少ない順</option>
+            <option value="name_asc">商品名 A→Z</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- カテゴリータブ -->
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-1" id="categoryTabs">
+        <!-- JSで動的生成 -->
+      </div>
+    </section>
+
+    <!-- 在庫テーブル -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="px-5 py-3 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+        <span class="text-xs font-medium text-slate-500" id="resultCount">表示中: 0 件</span>
+        <span class="text-xs text-slate-400">※ テーブル内の「＋ / －」ボタンで直接在庫数を増減できます</span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-100/80 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+              <th class="py-3 px-4 font-semibold w-20 text-center">写真</th>
+              <th class="py-3 px-4 font-semibold w-24">管理ID</th>
+              <th class="py-3 px-4 font-semibold w-40">カテゴリー</th>
+              <th class="py-3 px-4 font-semibold min-w-[220px]">商品名</th>
+              <th class="py-3 px-3 font-semibold text-center w-32 bg-blue-50/50 text-blue-900">MJ</th>
+              <th class="py-3 px-3 font-semibold text-center w-32 bg-indigo-50/50 text-indigo-900">PULSE</th>
+              <th class="py-3 px-3 font-semibold text-center w-32 bg-amber-50/50 text-amber-900">コンテナ</th>
+              <th class="py-3 px-4 font-semibold text-right w-24">合計</th>
+              <th class="py-3 px-4 font-semibold min-w-[160px]">備考・状態</th>
+              <th class="py-3 px-4 font-semibold text-center w-36">操作</th>
+            </tr>
+          </thead>
+          <tbody id="inventoryTableBody" class="divide-y divide-slate-100 text-sm">
+            <!-- JSで動的生成 -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- 編集 / 新規追加モーダル -->
+  <div id="itemModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full overflow-hidden border border-slate-200 max-h-[92vh] flex flex-col">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+        <h2 id="modalTitle" class="text-base font-bold">備品の編集</h2>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-white p-1 rounded-lg cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form id="modalForm" onsubmit="saveModalItem(event)" class="p-6 space-y-4 overflow-y-auto">
+        <input type="hidden" id="mId" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">カテゴリー <span class="text-rose-500">*</span></label>
+            <select id="mCategory" required class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="衣類">衣類</option>
+              <option value="プレート・展示備品">プレート・展示備品</option>
+              <option value="ノベルティ・雑貨">ノベルティ・雑貨</option>
+              <option value="リネン・アメニティ">リネン・アメニティ</option>
+              <option value="ミニカー">ミニカー</option>
+              <option value="メダル">メダル</option>
+              <option value="書籍・パンフレット">書籍・パンフレット</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">単位</label>
+            <select id="mUnit" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="個">個 / 枚 / 冊</option>
+              <option value="set">set（セット）</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">商品名 <span class="text-rose-500">*</span></label>
+          <input type="text" id="mName" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+
+        <!-- 写真設定（モーダル） -->
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <label class="block text-xs font-semibold text-slate-700">備品写真</label>
+          <div class="flex items-center gap-3.5">
+            <div id="mImagePreviewWrap" class="w-16 h-16 rounded-xl border border-slate-300 bg-white flex items-center justify-center overflow-hidden shrink-0 text-slate-400">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <div class="flex-1 space-y-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold cursor-pointer transition shadow-2xs">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                  カメラで撮影
+                  <input type="file" id="mCameraFile" accept="image/*" capture="environment" onchange="handleImageUpload(event, 'm')" class="hidden" />
+                </label>
+                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold cursor-pointer transition">
+                  画像を選択
+                  <input type="file" id="mImageFile" accept="image/*" onchange="handleImageUpload(event, 'm')" class="hidden" />
+                </label>
+                <button type="button" id="mClearImgBtn" onclick="clearImageField('m')" class="hidden text-xs text-rose-600 hover:underline cursor-pointer">削除</button>
+              </div>
+              <input type="url" id="mImageUrl" oninput="handleImageUrlInput('m')" placeholder="または画像URLを入力（https://...）" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <input type="hidden" id="mImageData" />
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-blue-800 mb-1">MJ 在庫数</label>
+            <input type="number" id="mMj" min="0" value="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-indigo-800 mb-1">PULSE 在庫数</label>
+            <input type="number" id="mPulse" min="0" value="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-amber-800 mb-1">コンテナヤード</label>
+            <input type="number" id="mContainer" min="0" value="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">備考・状態メモ</label>
+          <input type="text" id="mNote" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+
+        <div class="pt-3 flex items-center justify-end gap-2 border-t border-slate-100">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 text-sm font-medium cursor-pointer">
+            キャンセル
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium shadow-sm cursor-pointer">
+            保存する
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 写真拡大ライトボックスモーダル -->
+  <div id="lightboxModal" onclick="closeLightbox()" class="fixed inset-0 bg-slate-950/80 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden border border-slate-200">
+      <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between gap-3">
+        <div>
+          <span id="lbId" class="text-xs font-mono text-blue-300 mr-2"></span>
+          <span id="lbTitle" class="text-sm font-bold"></span>
+        </div>
+        <button onclick="closeLightbox()" class="text-slate-400 hover:text-white p-1 rounded-lg cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="bg-slate-100 flex items-center justify-center p-4 min-h-[280px] max-h-[70vh]">
+        <img id="lbImage" src="" alt="" class="max-h-[64vh] w-auto object-contain rounded-xl shadow-sm" />
+      </div>
+      <div class="px-5 py-3 bg-white flex items-center justify-between text-xs text-slate-600">
+        <span id="lbMeta"></span>
+        <button onclick="editFromLightbox()" class="text-blue-600 hover:underline font-semibold cursor-pointer">この備品の写真を変更・編集する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 貸出依頼フォームモーダル -->
+  <div id="loanModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-xl w-full overflow-hidden border border-slate-200 max-h-[92vh] flex flex-col">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-amber-500 text-slate-950 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+            </svg>
+          </span>
+          <div>
+            <h2 class="text-base font-bold">備品 貸出依頼フォーム</h2>
+            <p class="text-[11px] text-slate-400">申請確定と同時に指定保管先の在庫から自動引き当てされます</p>
+          </div>
+        </div>
+        <button onclick="closeLoanModal()" class="text-slate-400 hover:text-white p-1 rounded-lg cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="loanForm" onsubmit="submitLoanRequest(event)" class="p-6 space-y-4 overflow-y-auto">
+        <!-- 対象備品選択 -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">貸出希望の備品 <span class="text-rose-500">*</span></label>
+          <select id="lItemId" required onchange="updateLoanItemStockInfo()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <!-- JSで動的生成 -->
+          </select>
+          <div id="lStockSummary" class="mt-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs flex flex-wrap items-center gap-3 text-slate-600">
+            <!-- JSで選択中の備品在庫を表示 -->
+          </div>
+        </div>
+
+        <!-- 出庫元と数量 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">出庫元の保管先 <span class="text-rose-500">*</span></label>
+            <select id="lLocation" required onchange="updateLoanMaxQty()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="mj">MJ</option>
+              <option value="pulse">PULSE</option>
+              <option value="container">コンテナヤード</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">貸出数量 <span class="text-rose-500">*</span></label>
+            <div class="flex items-center gap-2">
+              <input type="number" id="lQty" required min="1" value="1" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              <span id="lUnitLabel" class="text-xs font-semibold text-slate-500 shrink-0">個</span>
+            </div>
+            <p id="lStockWarning" class="hidden text-[11px] text-rose-600 font-semibold mt-1">※ 指定保管先の在庫数を超えています</p>
+          </div>
+        </div>
+
+        <!-- 依頼者情報 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">依頼者氏名 <span class="text-rose-500">*</span></label>
+            <input type="text" id="lBorrower" required placeholder="例：山田 太郎" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">部署・会社名</label>
+            <input type="text" id="lDepartment" placeholder="例：PR / マーケティング / 代理店名" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+        </div>
+
+        <!-- 使用目的・イベント名 -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">イベント名・使用目的 <span class="text-rose-500">*</span></label>
+          <input type="text" id="lPurpose" required placeholder="例：メディア試乗会、ディーラー展示イベント、撮影リースなど" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        </div>
+
+        <!-- 日程 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">貸出日（出庫日） <span class="text-rose-500">*</span></label>
+            <input type="date" id="lStartDate" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">返却予定日 <span class="text-rose-500">*</span></label>
+            <input type="date" id="lReturnDate" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+        </div>
+
+        <!-- 備考 -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">配送先・連絡事項メモ</label>
+          <input type="text" id="lNote" placeholder="例：会場直送希望、イベント終了後PULSEへ返送予定など" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        </div>
+
+        <!-- メール通知オプション -->
+        <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/80 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-800 cursor-pointer">
+              <input type="checkbox" id="lSendEmailCheck" checked class="w-4 h-4 rounded border-slate-300 text-amber-500 focus:ring-amber-500" />
+              確定時に管理者へ通知メールを作成する
+            </label>
+            <button type="button" onclick="openMailSettingsModal()" class="text-[11px] font-semibold text-blue-600 hover:underline cursor-pointer">
+              通知先アドレスを変更
+            </button>
+          </div>
+          <p id="lTargetEmailHint" class="text-[11px] text-slate-500 pl-6">
+            通知先: 未設定（メールソフトの宛先欄は空欄で起動します）
+          </p>
+        </div>
+
+        <div class="pt-3 flex items-center justify-end gap-2 border-t border-slate-100">
+          <button type="button" onclick="closeLoanModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 text-sm font-medium cursor-pointer">
+            キャンセル
+          </button>
+          <button type="submit" id="lSubmitBtn" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold shadow-sm cursor-pointer">
+            貸出を確定してメール通知
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- メール通知設定モーダル -->
+  <div id="mailSettingsModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden border border-slate-200">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+          </svg>
+          <h2 class="text-base font-bold">貸出通知メール設定</h2>
+        </div>
+        <button onclick="closeMailSettingsModal()" class="text-slate-400 hover:text-white p-1 rounded-lg cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form onsubmit="saveMailSettings(event)" class="p-6 space-y-4">
+        <p class="text-xs text-slate-600 leading-relaxed">
+          貸出依頼フォームが送信された際、ここで設定した宛先・件名・本文が自動入力された状態でメールアプリが立ち上がります。
+        </p>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">通知先メールアドレス（To） <span class="text-rose-500">*</span></label>
+          <input type="email" id="msToEmail" required placeholder="例：pr-admin@example.com" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">CCメールアドレス（任意・カンマ区切り可）</label>
+          <input type="text" id="msCcEmail" placeholder="例：warehouse@example.com, manager@example.com" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        </div>
+        <div class="pt-1">
+          <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+            <input type="checkbox" id="msAutoOpen" class="w-4 h-4 rounded border-slate-300 text-amber-500 focus:ring-amber-500" />
+            貸出確定時に自動でメール作成画面を開く
+          </label>
+        </div>
+        <div class="pt-3 flex items-center justify-end gap-2 border-t border-slate-100">
+          <button type="button" onclick="closeMailSettingsModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 text-sm font-medium cursor-pointer">
+            キャンセル
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold shadow-sm cursor-pointer">
+            設定を保存
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 削除・初期化・返却確認モーダル -->
+  <div id="confirmModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden border border-slate-200 p-6 space-y-4">
+      <h3 id="confirmTitle" class="text-base font-bold text-slate-900">確認</h3>
+      <p id="confirmMessage" class="text-sm text-slate-600 leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" onclick="closeConfirm()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 text-sm font-medium cursor-pointer">
+          キャンセル
+        </button>
+        <button type="button" id="confirmActionBtn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold shadow-sm cursor-pointer">
+          実行する
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white text-sm px-4 py-3 rounded-xl shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 z-50 flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toastText">保存しました</span>
+  </div>
+
+  <!-- 一覧行からのダイレクトカメラ撮影用（非表示input） -->
+  <input type="file" id="directRowCameraInput" accept="image/*" capture="environment" onchange="handleDirectRowCamera(event)" class="hidden" />
+
+  <script>
+    // Excelデータ（PR Merchandise, Uniform Stock List.xlsx）から抽出した初期在庫マスタ
+    const INITIAL_ITEMS = [
+      // --- 衣類 ---
+      { id: 'CL-001', category: '衣類', name: 'CIELO T-SHIRT UNISEX BIANCA S', mj: 4, pulse: 0, container: 0, unit: '個', note: '' },
+      { id: 'CL-002', category: '衣類', name: 'CIELO T-SHIRT UNISEX BIANCA M', mj: 4, pulse: 0, container: 0, unit: '個', note: '' },
+      { id: 'CL-003', category: '衣類', name: 'MC20 RHT NS JACKET M', mj: 0, pulse: 0, container: 0, unit: '個', note: '在庫未記載' },
+      { id: 'CL-004', category: '衣類', name: 'BLUE PARKA S', mj: 2, pulse: 1, container: 0, unit: '個', note: '' },
+      { id: 'CL-005', category: '衣類', name: 'BLUE PARKA M', mj: 2, pulse: 0, container: 0, unit: '個', note: '' },
+      { id: 'CL-006', category: '衣類', name: 'BLUE PARKA L', mj: 1, pulse: 2, container: 0, unit: '個', note: '' },
+      { id: 'CL-007', category: '衣類', name: 'WHITE STAFF POLO SHIRT XS', mj: 3, pulse: 0, container: 0, unit: '個', note: '' },
+      { id: 'CL-008', category: '衣類', name: 'WHITE STAFF POLO SHIRT S', mj: 4, pulse: 0, container: 0, unit: '個', note: '' },
+      { id: 'CL-009', category: '衣類', name: 'WHITE STAFF POLO SHIRT M', mj: 0, pulse: 3, container: 0, unit: '個', note: '' },
+      { id: 'CL-010', category: '衣類', name: 'WHITE STAFF POLO SHIRT L', mj: 0, pulse: 4, container: 0, unit: '個', note: '' },
+      { id: 'CL-011', category: '衣類', name: 'WHITE STAFF POLO SHIRT XL', mj: 4, pulse: 1, container: 0, unit: '個', note: '' },
+      { id: 'CL-012', category: '衣類', name: 'WHITE STAFF POLO SHIRT XXL', mj: 1, pulse: 2, container: 0, unit: '個', note: '' },
+      { id: 'CL-013', category: '衣類', name: 'MASERATI BOMBER JACKET S', mj: 0, pulse: 3, container: 0, unit: '個', note: '' },
+      { id: 'CL-014', category: '衣類', name: 'MASERATI BOMBER JACKET M', mj: 0, pulse: 1, container: 0, unit: '個', note: '' },
+      { id: 'CL-015', category: '衣類', name: 'NORTH SAILS CREWNECK 5GG M BLUE', mj: 1, pulse: 0, container: 0, unit: '個', note: '' },
+      { id: 'CL-016', category: '衣類', name: 'NORTH SAILS CREWNECK 5GG L BLUE', mj: 4, pulse: 0, container: 0, unit: '個', note: '' },
+      { id: 'CL-017', category: '衣類', name: 'NORTH SAILS CREWNECK 5GG XL BLUE', mj: 6, pulse: 0, container: 0, unit: '個', note: '' },
+      { id: 'CL-018', category: '衣類', name: 'NORTH SAILS CREWNECK 5GG 2XL BLUE', mj: 4, pulse: 0, container: 0, unit: '個', note: '' },
+      { id: 'CL-019', category: '衣類', name: 'FORMULA E T-SHIRT S', mj: 3, pulse: 0, container: 0, unit: '個', note: '' },
+      { id: 'CL-020', category: '衣類', name: 'FORMULA E T-SHIRT M', mj: 1, pulse: 2, container: 0, unit: '個', note: '' },
+      { id: 'CL-021', category: '衣類', name: 'FORMULA E T-SHIRT L', mj: 1, pulse: 0, container: 0, unit: '個', note: '' },
+      { id: 'CL-022', category: '衣類', name: 'FORMULA E T-SHIRT XL', mj: 2, pulse: 0, container: 0, unit: '個', note: '' },
+      { id: 'CL-023', category: '衣類', name: 'STAFF BASIC T-SHIRT S', mj: 1, pulse: 0, container: 0, unit: '個', note: '' },
+      { id: 'CL-024', category: '衣類', name: 'STAFF BASIC T-SHIRT M', mj: 2, pulse: 1, container: 0, unit: '個', note: '' },
+      { id: 'CL-025', category: '衣類', name: 'STAFF BASIC T-SHIRT L', mj: 2, pulse: 4, container: 0, unit: '個', note: '' },
+      { id: 'CL-026', category: '衣類', name: 'STAFF BASIC T-SHIRT XL', mj: 8, pulse: 0, container: 0, unit: '個', note: '' },
+      { id: 'CL-027', category: '衣類', name: 'STAFF BASIC T-SHIRT XXL', mj: 5, pulse: 0, container: 0, unit: '個', note: '' },
+      { id: 'CL-028', category: '衣類', name: 'NORTH SALES T-SHIRT M', mj: 1, pulse: 0, container: 0, unit: '個', note: '' },
+      { id: 'CL-029', category: '衣類', name: 'NORTH SALES T-SHIRT L', mj: 0, pulse: 0, container: 0, unit: '個', note: '在庫未記載' },
+      { id: 'CL-030', category: '衣類', name: 'NORTH SALES T-SHIRT XL', mj: 0, pulse: 2, container: 0, unit: '個', note: '' },
+      { id: 'CL-031', category: '衣類', name: 'TRIDENT SWEATER L', mj: 1, pulse: 0, container: 0, unit: '個', note: '' },
+
+      // --- プレート・展示備品 ---
+      { id: 'PL-001', category: 'プレート・展示備品', name: 'Plates for Maserati', mj: 3, pulse: 1, container: 0, unit: 'set', note: '' },
+      { id: 'PL-002', category: 'プレート・展示備品', name: 'Plates for MC PURA（封印有Ver）', mj: 1, pulse: 0, container: 0, unit: 'set', note: '' },
+      { id: 'PL-003', category: 'プレート・展示備品', name: 'Plates for Grecale（封印有Ver）', mj: 1, pulse: 0, container: 0, unit: 'set', note: '' },
+      { id: 'PL-004', category: 'プレート・展示備品', name: 'Plates for MC20 Cielo（封印無しVer）', mj: 0, pulse: 1, container: 0, unit: 'set', note: '' },
+      { id: 'PL-005', category: 'プレート・展示備品', name: 'Plates for MC20（封印無しVer）', mj: 0, pulse: 1, container: 0, unit: 'set', note: '' },
+      { id: 'PL-006', category: 'プレート・展示備品', name: 'Maserati tent', mj: 0, pulse: 1, container: 0, unit: '個', note: '' },
+      { id: 'PL-007', category: 'プレート・展示備品', name: 'tent weight', mj: 0, pulse: 8, container: 0, unit: '個', note: '' },
+
+      // --- ノベルティ・雑貨 ---
+      { id: 'NV-001', category: 'ノベルティ・雑貨', name: 'Maserati Tote-Bags', mj: 25, pulse: 89, container: 0, unit: '個', note: '' },
+      { id: 'NV-002', category: 'ノベルティ・雑貨', name: 'Maserati A4 Paper Bag', mj: 74, pulse: 0, container: 0, unit: '個', note: '' },
+      { id: 'NV-003', category: 'ノベルティ・雑貨', name: 'Maserati A4 Folder', mj: 28, pulse: 300, container: 0, unit: '個', note: '' },
+      { id: 'NV-004', category: 'ノベルティ・雑貨', name: 'Silver and transparent key-holder', mj: 0, pulse: 1, container: 0, unit: '個', note: '' },
+      { id: 'NV-005', category: 'ノベルティ・雑貨', name: 'Key-holder with small blue bag', mj: 0, pulse: 0, container: 0, unit: '個', note: '在庫未記載' },
+      { id: 'NV-006', category: 'ノベルティ・雑貨', name: 'Maserati Key-holder', mj: 0, pulse: 2, container: 0, unit: '個', note: '' },
+      { id: 'NV-007', category: 'ノベルティ・雑貨', name: 'Maserati Key-holder Signed', mj: 0, pulse: 7, container: 0, unit: '個', note: '' },
+      { id: 'NV-008', category: 'ノベルティ・雑貨', name: 'Silver and Red Leather Key-holder', mj: 0, pulse: 1, container: 0, unit: '個', note: '' },
+      { id: 'NV-009', category: 'ノベルティ・雑貨', name: 'Silver openable Key-holder', mj: 0, pulse: 0, container: 0, unit: '個', note: 'PULSE保管（個数未記載）' },
+      { id: 'NV-010', category: 'ノベルティ・雑貨', name: 'Small Medals (post-it)', mj: 0, pulse: 6, container: 0, unit: '個', note: '' },
+      { id: 'NV-011', category: 'ノベルティ・雑貨', name: 'Maserati 100 Medal', mj: 0, pulse: 0, container: 0, unit: '個', note: 'PULSE保管（個数未記載）' },
+      { id: 'NV-012', category: 'ノベルティ・雑貨', name: 'Maserati Water Bottle Blue', mj: 0, pulse: 1, container: 0, unit: '個', note: '' },
+      { id: 'NV-013', category: 'ノベルティ・雑貨', name: 'Maserati Grecale bottle', mj: 0, pulse: 11, container: 0, unit: '個', note: '' },
+      { id: 'NV-014', category: 'ノベルティ・雑貨', name: 'GRECALE MISSION FROM MARS WATER BOTTLE', mj: 0, pulse: 3, container: 0, unit: '個', note: '' },
+      { id: 'NV-015', category: 'ノベルティ・雑貨', name: 'Teddy Bear', mj: 0, pulse: 0, container: 0, unit: '個', note: 'MJ保管（在庫0）' },
+      { id: 'NV-016', category: 'ノベルティ・雑貨', name: 'cushion blue', mj: 0, pulse: 12, container: 0, unit: '個', note: '' },
+
+      // --- リネン・アメニティ ---
+      { id: 'LN-001', category: 'リネン・アメニティ', name: 'gown', mj: 0, pulse: 0, container: 0, unit: '個', note: '在庫0' },
+      { id: 'LN-002', category: 'リネン・アメニティ', name: 'bathrobe', mj: 0, pulse: 8, container: 0, unit: '個', note: 'リッツ・カールトンシートでは10記載' },
+      { id: 'LN-003', category: 'リネン・アメニティ', name: 'towel off white', mj: 0, pulse: 2, container: 0, unit: '個', note: 'リッツ・カールトンシートでは5記載' },
+      { id: 'LN-004', category: 'リネン・アメニティ', name: 'bath towel off white', mj: 0, pulse: 2, container: 0, unit: '個', note: '' },
+
+      // --- ミニカー ---
+      { id: 'MC-001', category: 'ミニカー', name: '1:18 GC MC CENT.ED Bianco Eld', mj: 0, pulse: 0, container: 0, unit: '個', note: '在庫未記載' },
+      { id: 'MC-002', category: 'ミニカー', name: '1:18 Levante Blu Passione', mj: 0, pulse: 1, container: 0, unit: '個', note: '' },
+      { id: 'MC-003', category: 'ミニカー', name: '1:18 Levante White', mj: 0, pulse: 2, container: 0, unit: '個', note: '' },
+      { id: 'MC-004', category: 'ミニカー', name: '1:18 Ghibli MY19 Bianco Alpi', mj: 0, pulse: 1, container: 0, unit: '個', note: '' },
+      { id: 'MC-005', category: 'ミニカー', name: '1:18 Ghibli MY19 Rosso Potente', mj: 0, pulse: 0, container: 0, unit: '個', note: '※シール剥がれあり（在庫0）' },
+      { id: 'MC-006', category: 'ミニカー', name: '1:18 QP GranLusso MY17 Grigio', mj: 0, pulse: 0, container: 0, unit: '個', note: '※右ミラー破損（在庫0）' },
+      { id: 'MC-007', category: 'ミニカー', name: '1:43 TIPO 61 DROGO 1963 RED', mj: 1, pulse: 0, container: 0, unit: '個', note: '' },
+      { id: 'MC-008', category: 'ミニカー', name: '1:43 A6GCS 2000 Barchetta RED', mj: 1, pulse: 0, container: 0, unit: '個', note: '' },
+      { id: 'MC-009', category: 'ミニカー', name: '1:43 450S 1957 RED', mj: 1, pulse: 0, container: 0, unit: '個', note: '' },
+
+      // --- メダル ---
+      { id: 'MD-001', category: 'メダル', name: 'フラグメントのメダル（小）', mj: 0, pulse: 0, container: 426, unit: '個', note: '' },
+      { id: 'MD-002', category: 'メダル', name: 'フラグメントのメダル（大）', mj: 0, pulse: 0, container: 58, unit: '個', note: '' },
+
+      // --- 書籍・パンフレット ---
+      { id: 'BK-001', category: '書籍・パンフレット', name: "MASERATI L'EVOLUZIONE DELLO STILE", mj: 0, pulse: 2, container: 0, unit: '個', note: 'シート内2箇所(各1冊)合算' },
+      { id: 'BK-002', category: '書籍・パンフレット', name: 'MASERATI 风格的演变', mj: 0, pulse: 2, container: 0, unit: '個', note: 'シート内2箇所(各1冊)合算' },
+      { id: 'BK-003', category: '書籍・パンフレット', name: 'Ermenegildo Zegna', mj: 0, pulse: 2, container: 0, unit: '個', note: '' },
+      { id: 'BK-004', category: '書籍・パンフレット', name: 'THE GOLD ROSH BY DANTELE PROTTI / PHOTOGRAPHY', mj: 0, pulse: 1, container: 0, unit: '個', note: '' },
+      { id: 'BK-005', category: '書籍・パンフレット', name: 'LAND OF HOPE AND DREAMS', mj: 0, pulse: 1, container: 0, unit: '個', note: '' },
+      { id: 'BK-006', category: '書籍・パンフレット', name: 'MASERATI EXCELLENCE THROUGH PASSION A STORY THAT WILL OVERCOME TIME.', mj: 0, pulse: 1, container: 0, unit: '個', note: '' },
+      { id: 'BK-007', category: '書籍・パンフレット', name: 'Decio Giulio Riccardo Carugati Elects', mj: 0, pulse: 1, container: 0, unit: '個', note: '' },
+      { id: 'BK-008', category: '書籍・パンフレット', name: 'THE Little RED RACING CAR', mj: 0, pulse: 1, container: 0, unit: '個', note: '' },
+      { id: 'BK-009', category: '書籍・パンフレット', name: 'GranTurismo/Gran Cabrio', mj: 0, pulse: 1, container: 0, unit: '個', note: '' },
+      { id: 'BK-010', category: '書籍・パンフレット', name: 'A CENTURY OF HISTORY THE OFFICIAL BOOK', mj: 0, pulse: 3, container: 0, unit: '個', note: '' },
+      { id: 'BK-011', category: '書籍・パンフレット', name: 'イタリア車 大図鑑', mj: 0, pulse: 1, container: 0, unit: '個', note: '' },
+      { id: 'BK-012', category: '書籍・パンフレット', name: 'La Maserati（パンフレット1）', mj: 0, pulse: 1, container: 0, unit: '個', note: '' },
+      { id: 'BK-013', category: '書籍・パンフレット', name: 'La Maserati（パンフレット2）', mj: 0, pulse: 2, container: 0, unit: '個', note: '' },
+      { id: 'BK-014', category: '書籍・パンフレット', name: 'Quattroporte S International Press Test Drive', mj: 0, pulse: 1, container: 0, unit: '個', note: '' },
+      { id: 'BK-015', category: '書籍・パンフレット', name: 'GranTurismo Sport', mj: 0, pulse: 1, container: 0, unit: '個', note: '' },
+      { id: 'BK-016', category: '書籍・パンフレット', name: 'GranTurismo S International Press Test Drive', mj: 0, pulse: 1, container: 0, unit: '個', note: '' },
+      { id: 'BK-017', category: '書籍・パンフレット', name: 'Birdcage 75 Pininfarina', mj: 0, pulse: 2, container: 0, unit: '個', note: '' },
+      { id: 'BK-018', category: '書籍・パンフレット', name: 'Maserati Kubang GT Wagon', mj: 0, pulse: 3, container: 0, unit: '個', note: '' },
+      { id: 'BK-019', category: '書籍・パンフレット', name: 'Maserati Excellence Through Passion Quattroporte', mj: 0, pulse: 1, container: 0, unit: '個', note: '' },
+      { id: 'BK-020', category: '書籍・パンフレット', name: 'Maserati Spyder', mj: 0, pulse: 1, container: 0, unit: '個', note: '' },
+      { id: 'BK-021', category: '書籍・パンフレット', name: 'Maserati Excellence Through Passion GranCabrio', mj: 0, pulse: 2, container: 0, unit: '個', note: '' },
+      { id: 'BK-022', category: '書籍・パンフレット', name: 'TRIDENTE', mj: 0, pulse: 1, container: 0, unit: '個', note: '' },
+      { id: 'BK-023', category: '書籍・パンフレット', name: 'Maserati QP Executive GT, QP, QP Sport GT Media Pictures 2006', mj: 0, pulse: 1, container: 0, unit: '個', note: '' },
+      { id: 'BK-024', category: '書籍・パンフレット', name: 'Maserati', mj: 0, pulse: 4, container: 0, unit: '個', note: '' },
+      { id: 'BK-025', category: '書籍・パンフレット', name: 'Maserati White Brochure (?)', mj: 0, pulse: 0, container: 0, unit: '個', note: '在庫未記載' },
+      { id: 'BK-026', category: '書籍・パンフレット', name: 'Maserati Coupe Red', mj: 0, pulse: 1, container: 0, unit: '個', note: '' },
+      { id: 'BK-027', category: '書籍・パンフレット', name: 'Maserati Spyder and Maserati Coupe', mj: 0, pulse: 1, container: 0, unit: '個', note: '' },
+      { id: 'BK-028', category: '書籍・パンフレット', name: 'Maserati Spyder Media Information', mj: 0, pulse: 2, container: 0, unit: '個', note: '' },
+      { id: 'BK-029', category: '書籍・パンフレット', name: 'Maserati Coupe (yellow background)', mj: 0, pulse: 1, container: 0, unit: '個', note: '' },
+      { id: 'BK-030', category: '書籍・パンフレット', name: 'Maserati Colours', mj: 0, pulse: 2, container: 0, unit: '個', note: '' },
+      { id: 'BK-031', category: '書籍・パンフレット', name: 'Quattroporte International Press Test Drive', mj: 0, pulse: 1, container: 0, unit: '個', note: '' },
+      { id: 'BK-032', category: '書籍・パンフレット', name: 'Maserati Spyder (with blue sky image)', mj: 0, pulse: 2, container: 0, unit: '個', note: '' },
+      { id: 'BK-033', category: '書籍・パンフレット', name: 'Maserati Spyder Velvet-like cover (beige)', mj: 0, pulse: 0, container: 0, unit: '個', note: '在庫未記載' },
+      { id: 'BK-034', category: '書籍・パンフレット', name: 'Maserati 3200 GT', mj: 0, pulse: 1, container: 0, unit: '個', note: '' },
+      { id: 'BK-035', category: '書籍・パンフレット', name: "Maserati Mondial De L'Automobile 2002", mj: 0, pulse: 1, container: 0, unit: '個', note: '' },
+      { id: 'BK-036', category: '書籍・パンフレット', name: 'Maserati 3200 GT Automobilia', mj: 0, pulse: 1, container: 0, unit: '個', note: '' },
+      { id: 'BK-037', category: '書籍・パンフレット', name: 'Maserati GranCabrio International Press Test Drive', mj: 0, pulse: 1, container: 0, unit: '個', note: '' },
+      { id: 'BK-038', category: '書籍・パンフレット', name: 'Maserati GrandTurismo S AUTOMATIC International Press Test Drive', mj: 0, pulse: 1, container: 0, unit: '個', note: '' },
+      { id: 'BK-039', category: '書籍・パンフレット', name: 'Maserati Quattroporte Sport GTS International Press Test Drive', mj: 0, pulse: 1, container: 0, unit: '個', note: '' },
+      { id: 'BK-040', category: '書籍・パンフレット', name: 'Maserati Ghibli International Press Test Drive', mj: 0, pulse: 1, container: 0, unit: '個', note: '' }
+    ];
+
+    const STORAGE_KEY = 'maserati_pr_inventory_v1';
+    const LOANS_STORAGE_KEY = 'maserati_pr_loans_v1';
+    const MAIL_SETTINGS_KEY = 'maserati_pr_mail_settings_v1';
+    const CATEGORIES = ['すべて', '衣類', 'プレート・展示備品', 'ノベルティ・雑貨', 'リネン・アメニティ', 'ミニカー', 'メダル', '書籍・パンフレット'];
+    let items = [];
+    let loans = [];
+    let mailSettings = { to: '', cc: '', autoOpen: true };
+    let selectedCategory = 'すべて';
+    let quickFormOpen = true;
+    let loanPanelOpen = true;
+
+    // 初期化処理
+    function init() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          items = JSON.parse(saved);
+        } catch (e) {
+          items = JSON.parse(JSON.stringify(INITIAL_ITEMS));
+        }
+      } else {
+        items = JSON.parse(JSON.stringify(INITIAL_ITEMS));
+      }
+
+      const savedLoans = localStorage.getItem(LOANS_STORAGE_KEY);
+      if (savedLoans) {
+        try {
+          loans = JSON.parse(savedLoans);
+        } catch (e) {
+          loans = [];
+        }
+      }
+
+      const savedMail = localStorage.getItem(MAIL_SETTINGS_KEY);
+      if (savedMail) {
+        try {
+          mailSettings = { ...mailSettings, ...JSON.parse(savedMail) };
+        } catch (e) {}
+      }
+
+      updateMailStatusIndicator();
+      renderCategoryTabs();
+      renderAll();
+    }
+
+    function saveToStorage() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      localStorage.setItem(LOANS_STORAGE_KEY, JSON.stringify(loans));
+    }
+
+    // --- メール通知設定・送信ヘルパー ---
+    function updateMailStatusIndicator() {
+      const badge = document.getElementById('mailConfigBadge');
+      if (badge) {
+        badge.className = mailSettings.to
+          ? 'w-2 h-2 rounded-full bg-emerald-400'
+          : 'w-2 h-2 rounded-full bg-slate-500';
+      }
+    }
+
+    function openMailSettingsModal() {
+      document.getElementById('msToEmail').value = mailSettings.to || '';
+      document.getElementById('msCcEmail').value = mailSettings.cc || '';
+      document.getElementById('msAutoOpen').checked = mailSettings.autoOpen !== false;
+      const modal = document.getElementById('mailSettingsModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeMailSettingsModal() {
+      const modal = document.getElementById('mailSettingsModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveMailSettings(e) {
+      e.preventDefault();
+      mailSettings.to = document.getElementById('msToEmail').value.trim();
+      mailSettings.cc = document.getElementById('msCcEmail').value.trim();
+      mailSettings.autoOpen = document.getElementById('msAutoOpen').checked;
+      localStorage.setItem(MAIL_SETTINGS_KEY, JSON.stringify(mailSettings));
+      updateMailStatusIndicator();
+      updateLoanEmailHint();
+      closeMailSettingsModal();
+      showToast('貸出通知の送信先メールアドレスを保存しました');
+    }
+
+    function updateLoanEmailHint() {
+      const hint = document.getElementById('lTargetEmailHint');
+      const check = document.getElementById('lSendEmailCheck');
+      if (!hint || !check) return;
+      check.checked = mailSettings.autoOpen !== false;
+      if (mailSettings.to) {
+        hint.textContent = `通知先: ${mailSettings.to}${mailSettings.cc ? `（CC: ${mailSettings.cc}）` : ''}`;
+        hint.className = 'text-[11px] text-emerald-700 font-medium pl-6';
+      } else {
+        hint.textContent = '通知先: 未設定（「通知先アドレスを変更」から宛先を登録できます）';
+        hint.className = 'text-[11px] text-slate-500 pl-6';
+      }
+    }
+
+    function triggerLoanNotificationEmail(loan) {
+      const locName = LOCATION_LABELS[loan.location] || loan.location;
+      const unitLabel = loan.unit === 'set' ? ' set' : '個';
+      const subject = `【備品貸出依頼】${loan.itemName}（${loan.qty}${unitLabel}）- ${loan.borrower}`;
+      const bodyLines = [
+        '備品管理システムより新しい貸出依頼が登録されました。',
+        '',
+        '========================================',
+        `■ 申請ID　　　：${loan.loanId}`,
+        `■ 備品名　　　：${loan.itemName}（${loan.itemId}）`,
+        `■ 出庫元保管先：${locName}`,
+        `■ 貸出数量　　：${loan.qty}${unitLabel}`,
+        `■ 依頼者　　　：${loan.borrower}${loan.department ? `（${loan.department}）` : ''}`,
+        `■ 使用目的　　：${loan.purpose}`,
+        `■ 貸出期間　　：${loan.startDate} 〜 ${loan.returnDate}`,
+        `■ 連絡事項メモ：${loan.note || 'なし'}`,
+        '========================================',
+        '',
+        '※在庫リスト上の保管先数量は自動的に引き当て済みです。'
+      ];
+      const body = bodyLines.join('\r\n');
+
+      // クリップボードにも通知内容を自動コピー（Webメール貼り付け用）
+      copyTextFallback(`宛先: ${mailSettings.to || '(未設定)'}\n件名: ${subject}\n\n${body}`);
+
+      const params = [];
+      if (mailSettings.cc) params.push(`cc=${encodeURIComponent(mailSettings.cc)}`);
+      params.push(`subject=${encodeURIComponent(subject)}`);
+      params.push(`body=${encodeURIComponent(body)}`);
+
+      const toPart = encodeURIComponent(mailSettings.to || '');
+      const mailtoUrl = `mailto:${toPart}?${params.join('&')}`;
+
+      const link = document.createElement('a');
+      link.href = mailtoUrl;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function resendLoanEmail(loanId) {
+      const loan = loans.find(l => l.loanId === loanId);
+      if (!loan) return;
+      triggerLoanNotificationEmail(loan);
+      showToast('通知メールを作成し、内容をクリップボードにコピーしました');
+    }
+
+    function copyTextFallback(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function renderAll() {
+      renderSummary();
+      renderLoans();
+      renderCategoryTabs();
+      renderTable();
+    }
+
+    // サマリーカード描画
+    function renderSummary() {
+      const totalItems = items.length;
+      const sumMj = items.reduce((acc, i) => acc + (Number(i.mj) || 0), 0);
+      const sumPulse = items.reduce((acc, i) => acc + (Number(i.pulse) || 0), 0);
+      const sumContainer = items.reduce((acc, i) => acc + (Number(i.container) || 0), 0);
+      const activeLoansCount = loans.filter(l => l.status === 'ACTIVE').reduce((acc, l) => acc + (Number(l.qty) || 0), 0);
+      const zeroCount = items.filter(i => (i.mj + i.pulse + i.container) === 0).length;
+
+      const cards = [
+        { label: '登録品目数', value: totalItems, unit: '品目', color: 'text-slate-900', bg: 'bg-white' },
+        { label: 'MJ 保管合計', value: sumMj, unit: '点', color: 'text-blue-700', bg: 'bg-white' },
+        { label: 'PULSE 保管合計', value: sumPulse, unit: '点', color: 'text-indigo-700', bg: 'bg-white' },
+        { label: 'コンテナヤード合計', value: sumContainer, unit: '点', color: 'text-amber-700', bg: 'bg-white' },
+        { label: '現在貸出中', value: activeLoansCount, unit: '点', color: 'text-amber-600', bg: 'bg-amber-50/50' },
+        { label: '在庫ゼロ・要確認', value: zeroCount, unit: '品目', color: 'text-rose-600', bg: 'bg-rose-50/40' }
+      ];
+
+      document.getElementById('summaryCards').innerHTML = cards.map(c => `
+        <div class="${c.bg} rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <p class="text-xs font-medium text-slate-500">${c.label}</p>
+          <div class="mt-1 flex items-baseline gap-1">
+            <span class="text-2xl font-bold ${c.color}">${c.value.toLocaleString()}</span>
+            <span class="text-xs text-slate-400">${c.unit}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // カテゴリータブ描画
+    function renderCategoryTabs() {
+      const container = document.getElementById('categoryTabs');
+      container.innerHTML = CATEGORIES.map(cat => {
+        const count = cat === 'すべて' ? items.length : items.filter(i => i.category === cat).length;
+        const active = selectedCategory === cat;
+        return `
+          <button onclick="selectCategory('${cat}')" class="whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
+            active
+              ? 'bg-slate-900 text-white shadow-xs'
+              : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+          }">
+            ${cat} <span class="ml-1 opacity-75">(${count})</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      renderCategoryTabs();
+      renderTable();
+    }
+
+    // テーブル描画
+    function renderTable() {
+      const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+      const locFilter = document.getElementById('locationFilter').value;
+      const sortOrder = document.getElementById('sortOrder').value;
+
+      let filtered = items.filter(item => {
+        if (selectedCategory !== 'すべて' && item.category !== selectedCategory) return false;
+        const total = (Number(item.mj) || 0) + (Number(item.pulse) || 0) + (Number(item.container) || 0);
+        if (locFilter === 'MJ' && item.mj <= 0) return false;
+        if (locFilter === 'PULSE' && item.pulse <= 0) return false;
+        if (locFilter === 'CONTAINER' && item.container <= 0) return false;
+        if (locFilter === 'ZERO' && total > 0) return false;
+
+        if (keyword) {
+          const target = `${item.id} ${item.name} ${item.category} ${item.note}`.toLowerCase();
+          if (!target.includes(keyword)) return false;
+        }
+        return true;
+      });
+
+      if (sortOrder === 'total_desc') {
+        filtered.sort((a, b) => (b.mj + b.pulse + b.container) - (a.mj + a.pulse + a.container));
+      } else if (sortOrder === 'total_asc') {
+        filtered.sort((a, b) => (a.mj + a.pulse + a.container) - (b.mj + b.pulse + b.container));
+      } else if (sortOrder === 'name_asc') {
+        filtered.sort((a, b) => a.name.localeCompare(b.name));
+      }
+
+      document.getElementById('resultCount').textContent = `表示中: ${filtered.length} 件 / 全 ${items.length} 件`;
+
+      const tbody = document.getElementById('inventoryTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="10" class="py-12 text-center text-slate-400">
+              該当する備品が見つかりませんでした。検索条件を変更するか、上のフォームから新しく追加してください。
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(item => {
+        const total = (Number(item.mj) || 0) + (Number(item.pulse) || 0) + (Number(item.container) || 0);
+        const unitLabel = item.unit === 'set' ? ' set' : '';
+        const badgeColor = getCategoryBadgeColor(item.category);
+        const photoCell = item.image
+          ? `<div class="relative w-12 h-12 mx-auto group/img">
+               <button type="button" onclick="openLightbox('${item.id}')" class="w-12 h-12 rounded-xl overflow-hidden border border-slate-200 bg-slate-100 block hover:ring-2 hover:ring-blue-500 transition cursor-pointer">
+                 <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" onerror="this.parentElement.innerHTML='<span class=\\'text-[10px] text-slate-400\\'>読込エラー</span>'" class="w-full h-full object-cover" />
+               </button>
+               <button type="button" onclick="triggerDirectCamera('${item.id}')" title="カメラで撮り直す" class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-slate-900/85 hover:bg-blue-600 text-white flex items-center justify-center shadow-xs cursor-pointer">
+                 <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                   <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                   <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                 </svg>
+               </button>
+             </div>`
+          : `<button type="button" onclick="triggerDirectCamera('${item.id}')" title="カメラで撮影して写真を追加" class="w-12 h-12 rounded-xl border border-dashed border-blue-300 bg-blue-50/40 hover:bg-blue-100/70 text-blue-600 mx-auto flex flex-col items-center justify-center transition cursor-pointer">
+               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+               </svg>
+               <span class="text-[9px] mt-0.5 font-semibold leading-none">撮影</span>
+             </button>`;
+
+        return `
+          <tr class="hover:bg-slate-50/90 transition group">
+            <td class="py-2.5 px-4 text-center">${photoCell}</td>
+            <td class="py-3 px-4 font-mono text-xs text-slate-500">${escapeHtml(item.id)}</td>
+            <td class="py-3 px-4">
+              <span class="inline-block px-2.5 py-0.5 rounded-lg text-xs font-medium ${badgeColor}">
+                ${escapeHtml(item.category)}
+              </span>
+            </td>
+            <td class="py-3 px-4 font-medium text-slate-900">${escapeHtml(item.name)}</td>
+
+            <!-- MJ 増減 -->
+            <td class="py-2.5 px-3 bg-blue-50/20">
+              <div class="flex items-center justify-center gap-1.5">
+                <button onclick="adjustStock('${item.id}', 'mj', -1)" class="w-6 h-6 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 flex items-center justify-center text-xs font-bold cursor-pointer">-</button>
+                <span class="w-8 text-center font-semibold ${item.mj > 0 ? 'text-blue-700' : 'text-slate-300'}">${item.mj}</span>
+                <button onclick="adjustStock('${item.id}', 'mj', 1)" class="w-6 h-6 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 flex items-center justify-center text-xs font-bold cursor-pointer">+</button>
+              </div>
+            </td>
+
+            <!-- PULSE 増減 -->
+            <td class="py-2.5 px-3 bg-indigo-50/20">
+              <div class="flex items-center justify-center gap-1.5">
+                <button onclick="adjustStock('${item.id}', 'pulse', -1)" class="w-6 h-6 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 flex items-center justify-center text-xs font-bold cursor-pointer">-</button>
+                <span class="w-8 text-center font-semibold ${item.pulse > 0 ? 'text-indigo-700' : 'text-slate-300'}">${item.pulse}</span>
+                <button onclick="adjustStock('${item.id}', 'pulse', 1)" class="w-6 h-6 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 flex items-center justify-center text-xs font-bold cursor-pointer">+</button>
+              </div>
+            </td>
+
+            <!-- コンテナヤード 増減 -->
+            <td class="py-2.5 px-3 bg-amber-50/20">
+              <div class="flex items-center justify-center gap-1.5">
+                <button onclick="adjustStock('${item.id}', 'container', -1)" class="w-6 h-6 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 flex items-center justify-center text-xs font-bold cursor-pointer">-</button>
+                <span class="w-9 text-center font-semibold ${item.container > 0 ? 'text-amber-700' : 'text-slate-300'}">${item.container}</span>
+                <button onclick="adjustStock('${item.id}', 'container', 1)" class="w-6 h-6 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 flex items-center justify-center text-xs font-bold cursor-pointer">+</button>
+              </div>
+            </td>
+
+            <!-- 合計 -->
+            <td class="py-3 px-4 text-right font-bold ${total === 0 ? 'text-rose-500' : 'text-slate-900'}">
+              ${total.toLocaleString()}${unitLabel}
+            </td>
+
+            <!-- 備考 -->
+            <td class="py-3 px-4 text-xs text-slate-500">${escapeHtml(item.note || '-')}</td>
+
+            <!-- 操作 -->
+            <td class="py-3 px-4 text-center">
+              <div class="flex items-center justify-center gap-1">
+                <button onclick="openLoanModal('${item.id}')" ${total === 0 ? 'disabled' : ''} class="px-2 py-1 text-xs font-semibold rounded-lg transition ${total === 0 ? 'text-slate-300 bg-slate-100 cursor-not-allowed' : 'text-amber-800 bg-amber-100 hover:bg-amber-200 cursor-pointer'}" title="${total === 0 ? '在庫がないため貸出不可' : 'この備品を貸し出す'}">
+                  貸出
+                </button>
+                <button onclick="openEditModal('${item.id}')" class="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition cursor-pointer" title="編集">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M9 13l6.586-6.586a2 2 0 112.828 2.828L11.828 15.828a2 2 0 01-1.414.586H7v-3.414a2 2 0 01.586-1.414z" />
+                  </svg>
+                </button>
+                <button onclick="confirmDelete('${item.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer" title="削除">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3m-7 0h8" />
+                  </svg>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // 在庫直接増減（テーブル内の＋/－ボタン）
+    function adjustStock(id, field, delta) {
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      const current = Number(item[field]) || 0;
+      const next = Math.max(0, current + delta);
+      if (next === current) return;
+      item[field] = next;
+      saveToStorage();
+      renderAll();
+    }
+
+    // --- 貸出依頼・返却管理ロジック ---
+    const LOCATION_LABELS = {
+      mj: 'MJ',
+      pulse: 'PULSE',
+      container: 'コンテナヤード'
+    };
+
+    function toggleLoanPanel() {
+      loanPanelOpen = !loanPanelOpen;
+      const body = document.getElementById('loanPanelBody');
+      const chevron = document.getElementById('loanPanelChevron');
+      if (loanPanelOpen) {
+        body.classList.remove('hidden');
+        chevron.classList.remove('-rotate-90');
+      } else {
+        body.classList.add('hidden');
+        chevron.classList.add('-rotate-90');
+      }
+    }
+
+    function openLoanModal(preselectItemId = '') {
+      const select = document.getElementById('lItemId');
+      select.innerHTML = items.map(item => {
+        const total = (Number(item.mj) || 0) + (Number(item.pulse) || 0) + (Number(item.container) || 0);
+        return `<option value="${item.id}" ${item.id === preselectItemId ? 'selected' : ''}>[${item.id}] ${escapeHtml(item.name)}（在庫計: ${total}${item.unit === 'set' ? 'set' : '点'}）</option>`;
+      }).join('');
+
+      if (!preselectItemId) {
+        const firstAvailable = items.find(i => (i.mj + i.pulse + i.container) > 0);
+        if (firstAvailable) select.value = firstAvailable.id;
+      }
+
+      const today = new Date();
+      const nextWeek = new Date(today);
+      nextWeek.setDate(today.getDate() + 7);
+      document.getElementById('lStartDate').value = today.toISOString().slice(0, 10);
+      document.getElementById('lReturnDate').value = nextWeek.toISOString().slice(0, 10);
+      document.getElementById('lBorrower').value = '';
+      document.getElementById('lDepartment').value = '';
+      document.getElementById('lPurpose').value = '';
+      document.getElementById('lNote').value = '';
+      document.getElementById('lQty').value = 1;
+
+      updateLoanItemStockInfo();
+      updateLoanEmailHint();
+
+      const modal = document.getElementById('loanModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeLoanModal() {
+      const modal = document.getElementById('loanModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function updateLoanItemStockInfo() {
+      const itemId = document.getElementById('lItemId').value;
+      const item = items.find(i => i.id === itemId);
+      if (!item) return;
+
+      document.getElementById('lUnitLabel').textContent = item.unit === 'set' ? 'set' : '個';
+      document.getElementById('lStockSummary').innerHTML = `
+        <span class="font-semibold text-slate-700">現在庫内訳：</span>
+        <span class="px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 font-semibold">MJ: ${item.mj}</span>
+        <span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 font-semibold">PULSE: ${item.pulse}</span>
+        <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 font-semibold">コンテナ: ${item.container}</span>
+      `;
+
+      const locSelect = document.getElementById('lLocation');
+      if (item[locSelect.value] <= 0) {
+        if (item.pulse > 0) locSelect.value = 'pulse';
+        else if (item.mj > 0) locSelect.value = 'mj';
+        else if (item.container > 0) locSelect.value = 'container';
+      }
+      updateLoanMaxQty();
+    }
+
+    function updateLoanMaxQty() {
+      const itemId = document.getElementById('lItemId').value;
+      const loc = document.getElementById('lLocation').value;
+      const item = items.find(i => i.id === itemId);
+      if (!item) return;
+
+      const available = Number(item[loc]) || 0;
+      const qtyInput = document.getElementById('lQty');
+      const warning = document.getElementById('lStockWarning');
+      const submitBtn = document.getElementById('lSubmitBtn');
+
+      qtyInput.max = Math.max(1, available);
+      if (available === 0) {
+        warning.textContent = `※ ${LOCATION_LABELS[loc]} に在庫がありません（他の保管先を選択してください）`;
+        warning.classList.remove('hidden');
+        submitBtn.disabled = true;
+        submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+      } else {
+        warning.classList.add('hidden');
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      }
+    }
+
+    function submitLoanRequest(e) {
+      e.preventDefault();
+      const itemId = document.getElementById('lItemId').value;
+      const location = document.getElementById('lLocation').value;
+      const qty = parseInt(document.getElementById('lQty').value, 10) || 0;
+      const borrower = document.getElementById('lBorrower').value.trim();
+      const department = document.getElementById('lDepartment').value.trim();
+      const purpose = document.getElementById('lPurpose').value.trim();
+      const startDate = document.getElementById('lStartDate').value;
+      const returnDate = document.getElementById('lReturnDate').value;
+      const note = document.getElementById('lNote').value.trim();
+
+      const item = items.find(i => i.id === itemId);
+      if (!item || qty <= 0) return;
+
+      const available = Number(item[location]) || 0;
+      if (qty > available) {
+        const warning = document.getElementById('lStockWarning');
+        warning.textContent = `※ ${LOCATION_LABELS[location]} の現在庫（${available}）を超えています`;
+        warning.classList.remove('hidden');
+        return;
+      }
+
+      item[location] = available - qty;
+
+      const newLoan = {
+        loanId: 'LN-' + Date.now().toString().slice(-6),
+        itemId: item.id,
+        itemName: item.name,
+        unit: item.unit || '個',
+        location,
+        qty,
+        borrower,
+        department,
+        purpose,
+        startDate,
+        returnDate,
+        note,
+        status: 'ACTIVE',
+        returnedAt: null
+      };
+
+      loans.unshift(newLoan);
+      saveToStorage();
+      renderAll();
+      closeLoanModal();
+
+      const shouldSendEmail = document.getElementById('lSendEmailCheck').checked;
+      if (shouldSendEmail) {
+        triggerLoanNotificationEmail(newLoan);
+        showToast(`貸出を確定し、通知メールを作成しました（内容もコピー済）`);
+      } else {
+        showToast(`「${item.name}」×${qty} の貸出を登録しました（${LOCATION_LABELS[location]}から出庫）`);
+      }
+    }
+
+    function returnLoanItem(loanId) {
+      const loan = loans.find(l => l.loanId === loanId);
+      if (!loan || loan.status !== 'ACTIVE') return;
+
+      const item = items.find(i => i.id === loan.itemId);
+      if (item) {
+        item[loan.location] = (Number(item[loan.location]) || 0) + (Number(loan.qty) || 0);
+      }
+
+      loan.status = 'RETURNED';
+      loan.returnedAt = new Date().toISOString().slice(0, 10);
+
+      saveToStorage();
+      renderAll();
+      showToast(`「${loan.itemName}」×${loan.qty} の返却を完了し、${LOCATION_LABELS[loan.location]}へ在庫を戻しました`);
+    }
+
+    function renderLoans() {
+      const activeCount = loans.filter(l => l.status === 'ACTIVE').length;
+      const badge = document.getElementById('activeLoanBadge');
+      if (badge) {
+        badge.textContent = `貸出中 ${activeCount}件`;
+        badge.className = activeCount > 0
+          ? 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500 text-white'
+          : 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-600';
+      }
+
+      const filter = document.getElementById('loanStatusFilter')?.value || 'ACTIVE';
+      const filteredLoans = filter === 'ACTIVE'
+        ? loans.filter(l => l.status === 'ACTIVE')
+        : loans;
+
+      const tbody = document.getElementById('loanTableBody');
+      if (!tbody) return;
+
+      if (filteredLoans.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="py-8 text-center text-xs text-slate-400">
+              ${filter === 'ACTIVE' ? '現在貸出中の備品はありません。「貸出依頼フォーム」から新規貸出を登録できます。' : '貸出履歴はまだありません。'}
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      const todayStr = new Date().toISOString().slice(0, 10);
+      tbody.innerHTML = filteredLoans.map(loan => {
+        const isOverdue = loan.status === 'ACTIVE' && loan.returnDate && loan.returnDate < todayStr;
+        const unitLabel = loan.unit === 'set' ? ' set' : '個';
+        const statusBadge = loan.status === 'ACTIVE'
+          ? (isOverdue
+              ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700">返却期限超過</span>`
+              : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">貸出中</span>`)
+          : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700">返却済 (${loan.returnedAt || ''})</span>`;
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-2.5 px-4 whitespace-nowrap">${statusBadge}</td>
+            <td class="py-2.5 px-4">
+              <div class="font-semibold text-slate-800">${escapeHtml(loan.itemName)}</div>
+              <div class="text-[11px] font-mono text-slate-400">${escapeHtml(loan.loanId)} / ${escapeHtml(loan.itemId)}</div>
+            </td>
+            <td class="py-2.5 px-3 text-center whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-semibold text-xs">${LOCATION_LABELS[loan.location] || loan.location}</span>
+              <span class="ml-1 font-bold text-slate-900">${loan.qty}${unitLabel}</span>
+            </td>
+            <td class="py-2.5 px-4">
+              <div class="font-medium text-slate-800">${escapeHtml(loan.borrower)}</div>
+              ${loan.department ? `<div class="text-[11px] text-slate-500">${escapeHtml(loan.department)}</div>` : ''}
+            </td>
+            <td class="py-2.5 px-4">
+              <div class="text-slate-700">${escapeHtml(loan.purpose)}</div>
+              ${loan.note ? `<div class="text-[11px] text-slate-400">${escapeHtml(loan.note)}</div>` : ''}
+            </td>
+            <td class="py-2.5 px-4 text-xs text-slate-600 whitespace-nowrap">
+              ${escapeHtml(loan.startDate)} 〜 <span class="${isOverdue ? 'text-rose-600 font-bold' : ''}">${escapeHtml(loan.returnDate)}</span>
+            </td>
+            <td class="py-2.5 px-4 text-center">
+              <div class="flex items-center justify-center gap-1.5">
+                <button onclick="resendLoanEmail('${loan.loanId}')" class="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 transition cursor-pointer" title="この貸出内容で通知メールを作成・コピー">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                  </svg>
+                </button>
+                ${loan.status === 'ACTIVE'
+                  ? `<button onclick="returnLoanItem('${loan.loanId}')" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-2xs transition cursor-pointer">返却完了</button>`
+                  : `<span class="text-xs text-slate-400">済</span>`}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // --- 写真アップロード・カメラ撮影用ヘルパー ---
+    let directCameraTargetId = null;
+
+    function triggerDirectCamera(itemId) {
+      directCameraTargetId = itemId;
+      const input = document.getElementById('directRowCameraInput');
+      input.value = '';
+      input.click();
+    }
+
+    function compressImageFile(file, callback) {
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement('canvas');
+          const maxDim = 640;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          callback(canvas.toDataURL('image/jpeg', 0.82));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleDirectRowCamera(event) {
+      const file = event.target.files?.[0];
+      if (!file || !directCameraTargetId) return;
+      const targetId = directCameraTargetId;
+      compressImageFile(file, (dataUrl) => {
+        const item = items.find(i => i.id === targetId);
+        if (item) {
+          item.image = dataUrl;
+          saveToStorage();
+          renderTable();
+          showToast(`「${item.name}」の写真を保存しました`);
+        }
+        directCameraTargetId = null;
+      });
+    }
+
+    function handleImageUpload(event, prefix) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      compressImageFile(file, (dataUrl) => {
+        document.getElementById(`${prefix}ImageData`).value = dataUrl;
+        document.getElementById(`${prefix}ImageUrl`).value = '';
+        updateImagePreview(prefix, dataUrl);
+      });
+    }
+
+    function handleImageUrlInput(prefix) {
+      const url = document.getElementById(`${prefix}ImageUrl`).value.trim();
+      document.getElementById(`${prefix}ImageData`).value = url;
+      updateImagePreview(prefix, url);
+    }
+
+    function updateImagePreview(prefix, src) {
+      const wrap = document.getElementById(`${prefix}ImagePreviewWrap`);
+      const clearBtn = document.getElementById(`${prefix}ClearImgBtn`);
+      if (!wrap) return;
+      if (src) {
+        wrap.innerHTML = `<img src="${escapeHtml(src)}" alt="preview" class="w-full h-full object-cover" />`;
+        if (clearBtn) clearBtn.classList.remove('hidden');
+      } else {
+        wrap.innerHTML = `
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+        `;
+        if (clearBtn) clearBtn.classList.add('hidden');
+      }
+    }
+
+    function clearImageField(prefix) {
+      const cameraInput = document.getElementById(`${prefix}CameraFile`);
+      const fileInput = document.getElementById(`${prefix}ImageFile`);
+      const urlInput = document.getElementById(`${prefix}ImageUrl`);
+      const dataInput = document.getElementById(`${prefix}ImageData`);
+      if (cameraInput) cameraInput.value = '';
+      if (fileInput) fileInput.value = '';
+      if (urlInput) urlInput.value = '';
+      if (dataInput) dataInput.value = '';
+      updateImagePreview(prefix, '');
+    }
+
+    function getCategoryBadgeColor(category) {
+      const map = {
+        '衣類': 'bg-sky-100 text-sky-800',
+        'プレート・展示備品': 'bg-purple-100 text-purple-800',
+        'ノベルティ・雑貨': 'bg-emerald-100 text-emerald-800',
+        'リネン・アメニティ': 'bg-teal-100 text-teal-800',
+        'ミニカー': 'bg-rose-100 text-rose-800',
+        'メダル': 'bg-amber-100 text-amber-800',
+        '書籍・パンフレット': 'bg-indigo-100 text-indigo-800'
+      };
+      return map[category] || 'bg-slate-100 text-slate-700';
+    }
+
+    // ライトボックス（写真拡大表示）
+    let currentLightboxId = null;
+    function openLightbox(id) {
+      const item = items.find(i => i.id === id);
+      if (!item || !item.image) return;
+      currentLightboxId = id;
+      const total = (Number(item.mj) || 0) + (Number(item.pulse) || 0) + (Number(item.container) || 0);
+      document.getElementById('lbId').textContent = item.id;
+      document.getElementById('lbTitle').textContent = item.name;
+      document.getElementById('lbImage').src = item.image;
+      document.getElementById('lbMeta').textContent = `カテゴリー: ${item.category} ／ 合計在庫: ${total}${item.unit === 'set' ? ' set' : '点'}`;
+
+      const modal = document.getElementById('lightboxModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeLightbox() {
+      const modal = document.getElementById('lightboxModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      currentLightboxId = null;
+    }
+
+    function editFromLightbox() {
+      const id = currentLightboxId;
+      closeLightbox();
+      if (id) openEditModal(id);
+    }
+
+    // クイック追加フォームの開閉
+    function toggleQuickForm() {
+      quickFormOpen = !quickFormOpen;
+      const form = document.getElementById('quickAddForm');
+      const chevron = document.getElementById('quickFormChevron');
+      if (quickFormOpen) {
+        form.classList.remove('hidden');
+        chevron.classList.remove('-rotate-90');
+      } else {
+        form.classList.add('hidden');
+        chevron.classList.add('-rotate-90');
+      }
+    }
+
+    // 管理ID自動採番
+    function generateNewId(category) {
+      const prefixMap = {
+        '衣類': 'CL',
+        'プレート・展示備品': 'PL',
+        'ノベルティ・雑貨': 'NV',
+        'リネン・アメニティ': 'LN',
+        'ミニカー': 'MC',
+        'メダル': 'MD',
+        '書籍・パンフレット': 'BK'
+      };
+      const prefix = prefixMap[category] || 'IT';
+      const existingNums = items
+        .filter(i => i.id.startsWith(prefix + '-'))
+        .map(i => parseInt(i.id.split('-')[1], 10) || 0);
+      const nextNum = (existingNums.length ? Math.max(...existingNums) : 0) + 1;
+      return `${prefix}-${String(nextNum).padStart(3, '0')}`;
+    }
+
+    // クイックフォームから新規追加
+    function handleQuickAdd(e) {
+      e.preventDefault();
+      const category = document.getElementById('qCategory').value;
+      const name = document.getElementById('qName').value.trim();
+      const unit = document.getElementById('qUnit').value;
+      const mj = Math.max(0, parseInt(document.getElementById('qMj').value, 10) || 0);
+      const pulse = Math.max(0, parseInt(document.getElementById('qPulse').value, 10) || 0);
+      const container = Math.max(0, parseInt(document.getElementById('qContainer').value, 10) || 0);
+      const note = document.getElementById('qNote').value.trim();
+      const image = document.getElementById('qImageData').value.trim();
+
+      if (!name) return;
+
+      const newItem = {
+        id: generateNewId(category),
+        category,
+        name,
+        mj,
+        pulse,
+        container,
+        unit,
+        note,
+        image
+      };
+
+      items.unshift(newItem);
+      saveToStorage();
+      renderAll();
+
+      // フォームリセット
+      document.getElementById('qName').value = '';
+      document.getElementById('qMj').value = '0';
+      document.getElementById('qPulse').value = '0';
+      document.getElementById('qContainer').value = '0';
+      document.getElementById('qNote').value = '';
+      clearImageField('q');
+
+      showToast(`「${name}」を追加しました（ID: ${newItem.id}）`);
+    }
+
+    // モーダル操作（新規・編集共通）
+    function openAddModal() {
+      document.getElementById('modalTitle').textContent = '新規備品の追加';
+      document.getElementById('mId').value = '';
+      document.getElementById('mCategory').value = '衣類';
+      document.getElementById('mUnit').value = '個';
+      document.getElementById('mName').value = '';
+      document.getElementById('mMj').value = 0;
+      document.getElementById('mPulse').value = 0;
+      document.getElementById('mContainer').value = 0;
+      document.getElementById('mNote').value = '';
+      clearImageField('m');
+
+      const modal = document.getElementById('itemModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function openEditModal(id) {
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      document.getElementById('modalTitle').textContent = `備品の編集（${item.id}）`;
+      document.getElementById('mId').value = item.id;
+      document.getElementById('mCategory').value = item.category;
+      document.getElementById('mUnit').value = item.unit || '個';
+      document.getElementById('mName').value = item.name;
+      document.getElementById('mMj').value = item.mj;
+      document.getElementById('mPulse').value = item.pulse;
+      document.getElementById('mContainer').value = item.container;
+      document.getElementById('mNote').value = item.note || '';
+
+      clearImageField('m');
+      if (item.image) {
+        document.getElementById('mImageData').value = item.image;
+        if (item.image.startsWith('http')) {
+          document.getElementById('mImageUrl').value = item.image;
+        }
+        updateImagePreview('m', item.image);
+      }
+
+      const modal = document.getElementById('itemModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('itemModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveModalItem(e) {
+      e.preventDefault();
+      const id = document.getElementById('mId').value;
+      const category = document.getElementById('mCategory').value;
+      const unit = document.getElementById('mUnit').value;
+      const name = document.getElementById('mName').value.trim();
+      const mj = Math.max(0, parseInt(document.getElementById('mMj').value, 10) || 0);
+      const pulse = Math.max(0, parseInt(document.getElementById('mPulse').value, 10) || 0);
+      const container = Math.max(0, parseInt(document.getElementById('mContainer').value, 10) || 0);
+      const note = document.getElementById('mNote').value.trim();
+      const image = document.getElementById('mImageData').value.trim();
+
+      if (!name) return;
+
+      if (id) {
+        const idx = items.findIndex(i => i.id === id);
+        if (idx !== -1) {
+          items[idx] = { ...items[idx], category, unit, name, mj, pulse, container, note, image };
+          showToast(`「${name}」を更新しました`);
+        }
+      } else {
+        const newItem = {
+          id: generateNewId(category),
+          category,
+          name,
+          mj,
+          pulse,
+          container,
+          unit,
+          note,
+          image
+        };
+        items.unshift(newItem);
+        showToast(`「${name}」を追加しました`);
+      }
+
+      saveToStorage();
+      renderAll();
+      closeModal();
+    }
+
+    // 削除・初期化確認ダイアログ
+    function confirmDelete(id) {
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      document.getElementById('confirmTitle').textContent = '備品の削除';
+      document.getElementById('confirmMessage').textContent = `「${item.name}」（${item.id}）をリストから削除してもよろしいですか？`;
+      const btn = document.getElementById('confirmActionBtn');
+      btn.onclick = () => {
+        items = items.filter(i => i.id !== id);
+        saveToStorage();
+        renderAll();
+        closeConfirm();
+        showToast('備品を削除しました');
+      };
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function confirmReset() {
+      document.getElementById('confirmTitle').textContent = '初期データへのリセット';
+      document.getElementById('confirmMessage').textContent = '追加・変更した内容をすべて破棄し、元のExcelファイルの状態に戻しますか？';
+      const btn = document.getElementById('confirmActionBtn');
+      btn.onclick = () => {
+        items = JSON.parse(JSON.stringify(INITIAL_ITEMS));
+        saveToStorage();
+        renderAll();
+        closeConfirm();
+        showToast('初期データにリセットしました');
+      };
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirm() {
+      const modal = document.getElementById('confirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // CSV出力（Excel対応BOM付きUTF-8）
+    function exportCSV() {
+      const headers = ['管理ID', 'カテゴリー', '商品名', 'MJ', 'PULSE', 'コンテナヤード', '合計', '単位', '備考'];
+      const rows = items.map(i => {
+        const total = (Number(i.mj) || 0) + (Number(i.pulse) || 0) + (Number(i.container) || 0);
+        return [
+          i.id,
+          i.category,
+          `"${(i.name || '').replace(/"/g, '""')}"`,
+          i.mj,
+          i.pulse,
+          i.container,
+          total,
+          i.unit || '個',
+          `"${(i.note || '').replace(/"/g, '""')}"`
+        ].join(',');
+      });
+
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateStr = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `Maserati_備品管理リスト_${dateStr}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('CSVファイルをダウンロードしました');
+    }
+
+    // トースト表示
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    window.onload = init;
+  </script>
+</body>
+</html>
